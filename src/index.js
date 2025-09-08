@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const path = require('path');
 
 // Infrastructure
 const Database = require('./infraestructure/config/database');
@@ -57,9 +58,14 @@ class Application {
         });
 
         // Apply Middlewares
-        this.app.use(helmet());
+        this.app.use(helmet({
+            contentSecurityPolicy: false, // Disable CSP for local development
+        }));
         this.app.use(cors());
         this.app.use(express.json());
+
+        // Serve static files
+        this.app.use(express.static(path.join(__dirname, 'public')));
 
         // Routes
         this.app.use('/api/auth', createAuthRoutes(authController, authMiddleware));
@@ -73,12 +79,12 @@ class Application {
             });
         });
 
-        // Ruta raíz que redirige al HTML
+        // Root route serves the HTML file
         this.app.get('/', (req, res) => {
-            res.redirect('/index.html');
+            res.sendFile(path.join(__dirname, 'public', 'index.html'));
         });
 
-        // Debug: mostrar archivos estáticos disponibles
+        // Debug route
         this.app.get('/debug', (req, res) => {
             const fs = require('fs');
             const path = require('path');
@@ -117,6 +123,7 @@ class Application {
                 console.log(`Server running on port ${this.port}`);
                 console.log(`Health check: http://localhost:${this.port}/health`);
                 console.log(`API routes: http://localhost:${this.port}/api/auth`);
+                console.log(`Frontend: http://localhost:${this.port}`);
             });
         } catch (error) {
             console.error('Failed to start application:', error);

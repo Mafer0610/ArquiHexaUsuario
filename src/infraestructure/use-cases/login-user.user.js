@@ -5,20 +5,41 @@ class LoginUserUseCase {
     }
 
     async execute(email, password) {
-        const user = await this.userRepository.findByEmail(email);
-        if (!user) {
-            throw new Error('Invalid credentials');
-        }
+        try {
+            console.log('LoginUserUseCase: Iniciando login para:', email);
+            
+            // Buscar usuario por email
+            const user = await this.userRepository.findByEmail(email);
+            if (!user) {
+                console.log('LoginUserUseCase: Usuario no encontrado');
+                throw new Error('Invalid credentials');
+            }
 
-        const isPasswordValid = await this.authService.comparePassword(password, user.password);
-        if (!isPasswordValid) {
-            throw new Error('Invalid credentials');
-        }
-        const token = await this.authService.generateToken(user);
+            console.log('LoginUserUseCase: Usuario encontrado, verificando contraseña...');
+            
+            // Verificar contraseña
+            const isPasswordValid = await this.authService.comparePassword(password, user.password);
+            if (!isPasswordValid) {
+                console.log('LoginUserUseCase: Contraseña inválida');
+                throw new Error('Invalid credentials');
+            }
 
-        return {
-            user: user.toJSON(), token
-        };
+            console.log('LoginUserUseCase: Contraseña válida, generando token...');
+            
+            // Generar token
+            const token = this.authService.generateToken(user);
+            
+            console.log('LoginUserUseCase: Login exitoso');
+            
+            return {
+                user: user.toJSON(), 
+                token
+            };
+            
+        } catch (error) {
+            console.error('LoginUserUseCase Error:', error.message);
+            throw error;
+        }
     }
 }
 

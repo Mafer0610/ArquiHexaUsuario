@@ -18,7 +18,7 @@ class RegisterUserUseCase {
             // Verificar si el usuario ya existe
             const existingUser = await this.userRepository.findByEmail(userData.email);
             if (existingUser) {
-                throw new Error('User already exists');
+                throw new Error('User already exists with this email');
             }
 
             console.log('RegisterUserUseCase: Usuario no existe, procediendo...');
@@ -29,7 +29,6 @@ class RegisterUserUseCase {
 
             // Crear objeto usuario con contraseña hasheada
             const userToCreate = {
-                name: userData.name || '',
                 email: userData.email,
                 password: hashedPassword
             };

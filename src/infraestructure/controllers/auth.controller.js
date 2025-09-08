@@ -6,17 +6,16 @@ class AuthController {
 
     async register(req, res) {
         try {
-            const { name, email, password } = req.body;
+            const { email, password } = req.body;
 
-            if (!name || !email || !password) {
+            if (!email || !password) {
                 return res.status(400).json({
                     success: false,
-                    message: 'Name, email and password are required'
+                    message: 'Email and password are required'
                 });
             }
 
             const user = await this.registerUserUseCase.execute({
-                name,
                 email,
                 password
             });
@@ -28,6 +27,7 @@ class AuthController {
             });
 
         } catch (error) {
+            console.error('Register error:', error);
             res.status(400).json({
                 success: false,
                 message: error.message
@@ -58,6 +58,7 @@ class AuthController {
             });
 
         } catch (error) {
+            console.error('Login error:', error);
             res.status(401).json({
                 success: false,
                 message: error.message
