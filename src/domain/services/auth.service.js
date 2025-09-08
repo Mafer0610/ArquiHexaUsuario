@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs'); // Cambio de bcrypt a bcryptjs
 const jwt = require('jsonwebtoken');
 
 class AuthService {

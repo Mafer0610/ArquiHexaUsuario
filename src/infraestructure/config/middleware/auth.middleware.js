@@ -4,17 +4,17 @@ function createAuthMiddleware({ authService, userRepository }) {
             const token = req.header('Authorization')?.replace('Bearer ', '');
             if (!token) {
                 return res.status(401).json({
-                    sucess: false,
+                    success: false,
                     message: 'Access denied. No token provided'
                 });
             }
 
-            const decoded = await authService.verifyToken(token);
-            const user = await userRepository.findById(decoded.userId);
+            const decoded = authService.verifyToken(token);
+            const user = await userRepository.findById(decoded.id); // Cambio de userId a id
 
             if (!user) {
                 return res.status(401).json({
-                    sucess: false,
+                    success: false,
                     message: 'Invalid token'
                 });
             }
@@ -23,10 +23,11 @@ function createAuthMiddleware({ authService, userRepository }) {
             next();
         } catch (error) {
             res.status(401).json({
-                sucess: false,
-                message: 'Invalid token.' 
+                success: false,
+                message: 'Invalid token'
             });
         }
-    }
+    };
 }
+
 module.exports = createAuthMiddleware;
