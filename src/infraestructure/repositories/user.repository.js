@@ -33,7 +33,6 @@ class UserRepository {
             console.log('UserRepository.create: insertId:', result.insertId);
             console.log('UserRepository.create: affectedRows:', result.affectedRows);
 
-            // Verificar que se guardó correctamente
             const verifyQuery = 'SELECT * FROM users WHERE id = ?';
             const [verifyResult] = await this.database.execute(verifyQuery, [result.insertId]);
             

@@ -57,20 +57,16 @@ class Application {
             userRepository 
         });
 
-        // Apply Middlewares
         this.app.use(helmet({
-            contentSecurityPolicy: false, // Disable CSP for local development
+            contentSecurityPolicy: false,
         }));
         this.app.use(cors());
         this.app.use(express.json());
 
-        // Serve static files
         this.app.use(express.static(path.join(__dirname, 'public')));
 
-        // Routes
         this.app.use('/api/auth', createAuthRoutes(authController, authMiddleware));
 
-        // Health check route
         this.app.get('/health', (req, res) => {
             res.json({ 
                 success: true, 
@@ -79,12 +75,10 @@ class Application {
             });
         });
 
-        // Root route serves the HTML file
         this.app.get('/', (req, res) => {
             res.sendFile(path.join(__dirname, 'public', 'index.html'));
         });
 
-        // Debug route
         this.app.get('/debug', (req, res) => {
             const fs = require('fs');
             const path = require('path');
@@ -106,7 +100,6 @@ class Application {
             }
         });
 
-        // Error handler
         this.app.use((err, req, res, next) => {
             console.error('Error:', err);
             res.status(500).json({
@@ -121,8 +114,6 @@ class Application {
             await this.initialize();
             this.app.listen(this.port, () => {
                 console.log(`Server running on port ${this.port}`);
-                console.log(`Health check: http://localhost:${this.port}/health`);
-                console.log(`API routes: http://localhost:${this.port}/api/auth`);
                 console.log(`Frontend: http://localhost:${this.port}`);
             });
         } catch (error) {
@@ -141,7 +132,6 @@ class Application {
     }
 }
 
-// Handle graceful shutdown
 process.on('SIGINT', async () => {
     console.log('\nShutting down gracefully...');
     if (global.app) {
@@ -158,7 +148,6 @@ process.on('SIGTERM', async () => {
     process.exit(0);
 });
 
-// Start the application
 const app = new Application();
 global.app = app;
 app.start();

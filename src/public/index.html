@@ -89,8 +89,8 @@
 <body>
     <div class="container">
         <div class="tabs">
-            <span class="tab active" onclick="showTab('login')">Iniciar Sesión</span>
-            <span class="tab" onclick="showTab('register')">Registrarse</span>
+            <span class="tab active" onclick="showTab('login', event)">Iniciar Sesión</span>
+            <span class="tab" onclick="showTab('register', event)">Registrarse</span>
         </div>
 
         <div id="loginTab">
@@ -135,7 +135,7 @@
     <script>
         let currentToken = localStorage.getItem('token');
 
-        function showTab(tab) {
+        function showTab(tab, event) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('[id$="Tab"]').forEach(t => t.classList.add('hidden'));
             
@@ -148,6 +148,10 @@
         function showMessage(message, type) {
             const messagesDiv = document.getElementById('messages');
             messagesDiv.innerHTML = `<div class="message ${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                clearMessages();
+            }, 5000);
         }
 
         function clearMessages() {
@@ -155,10 +159,11 @@
         }
 
         function showProfile(userData) {
+            const createdAt = userData.createdAt ? new Date(userData.createdAt).toLocaleDateString() : 'No disponible';
             document.getElementById('profileData').innerHTML = `
                 <p><strong>ID:</strong> ${userData.id}</p>
                 <p><strong>Email:</strong> ${userData.email}</p>
-                <p><strong>Creado:</strong> ${new Date(userData.createdAt).toLocaleDateString()}</p>
+                <p><strong>Creado:</strong> ${createdAt}</p>
             `;
             document.getElementById('profileSection').classList.remove('hidden');
         }
@@ -170,12 +175,13 @@
             showMessage('Sesión cerrada exitosamente', 'success');
         }
 
-        // Login form
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
+
+            console.log('Intentando login con:', { email, password: '***' });
 
             try {
                 const response = await fetch('/api/auth/login', {
@@ -186,7 +192,10 @@
                     body: JSON.stringify({ email, password })
                 });
 
+                console.log('Respuesta del servidor:', response.status, response.statusText);
+                
                 const data = await response.json();
+                console.log('Datos recibidos:', data);
 
                 if (data.success) {
                     currentToken = data.data.token;
@@ -195,20 +204,21 @@
                     showProfile(data.data.user);
                     document.getElementById('loginForm').reset();
                 } else {
-                    showMessage(data.message, 'error');
+                    showMessage(data.message || 'Error en el login', 'error');
                 }
             } catch (error) {
-                console.error('Error:', error);
-                showMessage('Error de conexión', 'error');
+                console.error('Error en login:', error);
+                showMessage('Error de conexión con el servidor', 'error');
             }
         });
 
-        // Register form
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             
             const email = document.getElementById('registerEmail').value;
             const password = document.getElementById('registerPassword').value;
+
+            console.log('Intentando registro con:', { email, password: '***' });
 
             try {
                 const response = await fetch('/api/auth/register', {
@@ -219,38 +229,56 @@
                     body: JSON.stringify({ email, password })
                 });
 
+                console.log('Respuesta del servidor:', response.status, response.statusText);
+                
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('El servidor no devolvió JSON válido');
+                }
+
                 const data = await response.json();
+                console.log('Datos recibidos:', data);
 
                 if (data.success) {
-                    showMessage('Usuario registrado exitosamente', 'success');
+                    showMessage('Usuario registrado exitosamente. Ahora puedes iniciar sesión.', 'success');
                     document.getElementById('registerForm').reset();
-                    showTab('login');
+                    setTimeout(() => {
+                        document.querySelector('.tab').click();
+                    }, 2000);
                 } else {
-                    showMessage(data.message, 'error');
+                    showMessage(data.message || 'Error en el registro', 'error');
                 }
             } catch (error) {
-                console.error('Error:', error);
-                showMessage('Error de conexión', 'error');
+                console.error('Error en registro:', error);
+                showMessage(`Error de conexión: ${error.message}`, 'error');
             }
         });
 
-        // Check if user is already logged in
         if (currentToken) {
+            console.log('Token encontrado, verificando sesión...');
             fetch('/api/auth/profile', {
                 headers: {
                     'Authorization': `Bearer ${currentToken}`
                 }
             })
-            .then(response => response.json())
+            .then(response => {
+                console.log('Respuesta de perfil:', response.status);
+                return response.json();
+            })
             .then(data => {
+                console.log('Datos de perfil:', data);
                 if (data.success) {
                     showProfile(data.data);
                 } else {
+                    console.log('Token inválido, eliminando...');
                     localStorage.removeItem('token');
+                    currentToken = null;
                 }
             })
-            .catch(() => {
+            .catch((error) => {
+                console.error('Error verificando sesión:', error);
                 localStorage.removeItem('token');
+                currentToken = null;
             });
         }
     </script>

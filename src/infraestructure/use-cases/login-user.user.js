@@ -8,7 +8,6 @@ class LoginUserUseCase {
         try {
             console.log('LoginUserUseCase: Iniciando login para:', email);
             
-            // Buscar usuario por email
             const user = await this.userRepository.findByEmail(email);
             if (!user) {
                 console.log('LoginUserUseCase: Usuario no encontrado');
@@ -17,7 +16,6 @@ class LoginUserUseCase {
 
             console.log('LoginUserUseCase: Usuario encontrado, verificando contraseña...');
             
-            // Verificar contraseña
             const isPasswordValid = await this.authService.comparePassword(password, user.password);
             if (!isPasswordValid) {
                 console.log('LoginUserUseCase: Contraseña inválida');
@@ -26,7 +24,6 @@ class LoginUserUseCase {
 
             console.log('LoginUserUseCase: Contraseña válida, generando token...');
             
-            // Generar token
             const token = this.authService.generateToken(user);
             
             console.log('LoginUserUseCase: Login exitoso');

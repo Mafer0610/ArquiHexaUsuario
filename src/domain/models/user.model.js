@@ -11,7 +11,6 @@ class User {
             throw new Error("Email and password are required.");
         }
         
-        // Validar formato de email
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(this.email)) {
             throw new Error("Please provide a valid email address.");

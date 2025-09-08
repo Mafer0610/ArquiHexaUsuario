@@ -10,7 +10,7 @@ function createAuthMiddleware({ authService, userRepository }) {
             }
 
             const decoded = authService.verifyToken(token);
-            const user = await userRepository.findById(decoded.id); // Cambio de userId a id
+            const user = await userRepository.findById(decoded.id);
 
             if (!user) {
                 return res.status(401).json({

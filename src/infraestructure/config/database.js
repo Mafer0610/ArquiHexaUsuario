@@ -15,7 +15,6 @@ class Database {
             reconnect: true
         });
 
-        // Test connection on startup
         this.testConnection();
     }
     
@@ -24,11 +23,9 @@ class Database {
             const connection = await this.pool.getConnection();
             console.log('✅ Database connection established successfully');
             
-            // Test basic query
             const [rows] = await connection.execute('SELECT 1 as test');
             console.log('✅ Database test query successful');
             
-            // Verify table exists
             const [tables] = await connection.execute('SHOW TABLES LIKE "users"');
             if (tables.length === 0) {
                 console.log('❌ WARNING: Users table does not exist!');
